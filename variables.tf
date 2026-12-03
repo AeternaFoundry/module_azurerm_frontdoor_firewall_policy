@@ -194,6 +194,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.frontdoor_firewall_policies : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_firewall_policies : (
+        v.mode == null || (contains(["Detection", "Prevention"], v.mode))
+      )
+    ])
+    error_message = "must be one of: Detection, Prevention"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_firewall_policies : (
         v.custom_block_response_status_code == null || (contains([200, 403, 405, 406, 429], v.custom_block_response_status_code))
       )
     ])
@@ -210,6 +226,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.frontdoor_firewall_policies : (
+        v.custom_rule == null || alltrue([for item in v.custom_rule : (contains(["MatchRule", "RateLimitRule"], item.type))])
+      )
+    ])
+    error_message = "must be one of: MatchRule, RateLimitRule"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_firewall_policies : (
+        v.custom_rule == null || alltrue([for item in v.custom_rule : (contains(["Allow", "Block", "Log", "Redirect"], item.action))])
+      )
+    ])
+    error_message = "must be one of: Allow, Block, Log, Redirect"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_firewall_policies : (
+        v.custom_rule == null || alltrue([for item in v.custom_rule : (item.match_condition == null || alltrue([for item in item.match_condition : (contains(["Cookies", "PostArgs", "QueryString", "RemoteAddr", "RequestBody", "RequestHeader", "RequestMethod", "RequestUri", "SocketAddr"], item.match_variable))]))])
+      )
+    ])
+    error_message = "must be one of: Cookies, PostArgs, QueryString, RemoteAddr, RequestBody, RequestHeader, RequestMethod, RequestUri, SocketAddr"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_firewall_policies : (
         v.custom_rule == null || alltrue([for item in v.custom_rule : (item.match_condition == null || alltrue([for item in item.match_condition : (alltrue([for x in item.match_values : length(x) >= 1 && length(x) <= 256]))]))])
       )
     ])
@@ -218,10 +258,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.frontdoor_firewall_policies : (
+        v.custom_rule == null || alltrue([for item in v.custom_rule : (item.match_condition == null || alltrue([for item in item.match_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GeoMatch", "GreaterThan", "GreaterThanOrEqual", "IPMatch", "LessThan", "LessThanOrEqual", "RegEx"], item.operator))]))])
+      )
+    ])
+    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GeoMatch, GreaterThan, GreaterThanOrEqual, IPMatch, LessThan, LessThanOrEqual, RegEx"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_firewall_policies : (
         v.custom_rule == null || alltrue([for item in v.custom_rule : (item.match_condition == null || alltrue([for item in item.match_condition : (item.selector == null || (length(item.selector) > 0))]))])
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_firewall_policies : (
+        v.custom_rule == null || alltrue([for item in v.custom_rule : (item.match_condition == null || alltrue([for item in item.match_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "RemoveNulls", "Trim", "UrlDecode", "UrlEncode", "Uppercase"], x)])))]))])
+      )
+    ])
+    error_message = "must be one of: Lowercase, RemoveNulls, Trim, UrlDecode, UrlEncode, Uppercase"
   }
   validation {
     condition = alltrue([
@@ -242,6 +298,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.frontdoor_firewall_policies : (
+        v.managed_rule == null || alltrue([for item in v.managed_rule : (item.exclusion == null || alltrue([for item in item.exclusion : (contains(["QueryStringArgNames", "RequestBodyPostArgNames", "RequestCookieNames", "RequestHeaderNames"], item.match_variable))]))])
+      )
+    ])
+    error_message = "must be one of: QueryStringArgNames, RequestBodyPostArgNames, RequestCookieNames, RequestHeaderNames"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_firewall_policies : (
+        v.managed_rule == null || alltrue([for item in v.managed_rule : (item.exclusion == null || alltrue([for item in item.exclusion : (contains(["Contains", "EndsWith", "Equals", "EqualsAny", "StartsWith"], item.operator))]))])
+      )
+    ])
+    error_message = "must be one of: Contains, EndsWith, Equals, EqualsAny, StartsWith"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_firewall_policies : (
         v.managed_rule == null || alltrue([for item in v.managed_rule : (item.exclusion == null || alltrue([for item in item.exclusion : (length(item.selector) > 0)]))])
       )
     ])
@@ -254,6 +326,22 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_firewall_policies : (
+        v.managed_rule == null || alltrue([for item in v.managed_rule : (item.override == null || alltrue([for item in item.override : (item.exclusion == null || alltrue([for item in item.exclusion : (contains(["QueryStringArgNames", "RequestBodyPostArgNames", "RequestCookieNames", "RequestHeaderNames"], item.match_variable))]))]))])
+      )
+    ])
+    error_message = "must be one of: QueryStringArgNames, RequestBodyPostArgNames, RequestCookieNames, RequestHeaderNames"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_firewall_policies : (
+        v.managed_rule == null || alltrue([for item in v.managed_rule : (item.override == null || alltrue([for item in item.override : (item.exclusion == null || alltrue([for item in item.exclusion : (contains(["Contains", "EndsWith", "Equals", "EqualsAny", "StartsWith"], item.operator))]))]))])
+      )
+    ])
+    error_message = "must be one of: Contains, EndsWith, Equals, EqualsAny, StartsWith"
   }
   validation {
     condition = alltrue([
@@ -274,10 +362,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.frontdoor_firewall_policies : (
+        v.managed_rule == null || alltrue([for item in v.managed_rule : (item.override == null || alltrue([for item in item.override : (item.rule == null || alltrue([for item in item.rule : (item.exclusion == null || alltrue([for item in item.exclusion : (contains(["QueryStringArgNames", "RequestBodyPostArgNames", "RequestCookieNames", "RequestHeaderNames"], item.match_variable))]))]))]))])
+      )
+    ])
+    error_message = "must be one of: QueryStringArgNames, RequestBodyPostArgNames, RequestCookieNames, RequestHeaderNames"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_firewall_policies : (
+        v.managed_rule == null || alltrue([for item in v.managed_rule : (item.override == null || alltrue([for item in item.override : (item.rule == null || alltrue([for item in item.rule : (item.exclusion == null || alltrue([for item in item.exclusion : (contains(["Contains", "EndsWith", "Equals", "EqualsAny", "StartsWith"], item.operator))]))]))]))])
+      )
+    ])
+    error_message = "must be one of: Contains, EndsWith, Equals, EqualsAny, StartsWith"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_firewall_policies : (
         v.managed_rule == null || alltrue([for item in v.managed_rule : (item.override == null || alltrue([for item in item.override : (item.rule == null || alltrue([for item in item.rule : (item.exclusion == null || alltrue([for item in item.exclusion : (length(item.selector) > 0)]))]))]))])
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.frontdoor_firewall_policies : (
+        v.managed_rule == null || alltrue([for item in v.managed_rule : (item.override == null || alltrue([for item in item.override : (item.rule == null || alltrue([for item in item.rule : (contains(["Allow", "Block", "Log", "Redirect"], item.action))]))]))])
+      )
+    ])
+    error_message = "must be one of: Allow, Block, Log, Redirect"
   }
   validation {
     condition = alltrue([
@@ -287,6 +399,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 20 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
